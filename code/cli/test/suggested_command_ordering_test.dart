@@ -6,6 +6,7 @@ import 'package:test/test.dart';
 import 'package:macss_cli/macss_cli.dart';
 
 import 'support/command_extraction.dart';
+import 'support/fake_release_source.dart';
 import 'support/memory_sink.dart';
 
 /// Every `macss ...` invocation this repository suggests to a person or an
@@ -53,6 +54,11 @@ void main() {
 
       final rejectedByTheParser = <String>[];
       var routerCalls = 0;
+      // `doctor` and `upgrade` look the latest release up on GitHub; with the
+      // real source this test depended on the network for its result and its
+      // time. The fake answers at once, and the suggestion still runs through
+      // the real router and the real command.
+      final releaseSource = FakeReleaseSource();
 
       for (final suggestion in suggestions) {
         final workspace = Directory.systemTemp.createTempSync(
@@ -68,6 +74,7 @@ void main() {
             stdout: MemorySink().sink,
             stderr: stderrSink.sink,
             workingDirectory: workspace.path,
+            releaseSource: releaseSource,
           );
         } on Object catch (e) {
           // A command can fail past the router for reasons this suite does

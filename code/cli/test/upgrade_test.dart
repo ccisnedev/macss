@@ -7,6 +7,7 @@ import 'package:test/test.dart';
 import 'package:macss_cli/macss_cli.dart';
 import 'package:macss_cli/src/version.dart';
 
+import 'support/fake_release_source.dart';
 import 'support/memory_sink.dart';
 
 /// `upgrade` is no longer macss's own command: it is
@@ -146,6 +147,7 @@ void main() {
         const ['upgrade', '--plan'],
         stdout: stdout.sink,
         stderr: MemorySink().sink,
+        releaseSource: FakeReleaseSource(),
       );
 
       expect(await stdout.text(), isNot(contains('Downloading')));
@@ -153,6 +155,42 @@ void main() {
   });
 
   group('macss upgrade', () {
+    // The release lookup is the only thing `doctor` and `upgrade` do over the
+    // network. A caller that supplies its own source (a test) must be the one
+    // asked, and nobody else; one that supplies none keeps GitHub, because
+    // `bin/main.dart` supplies none.
+    test(
+      'asks the release source it was given, for upgrade and doctor',
+      () async {
+        final source = FakeReleaseSource();
+
+        await runMacss(
+          const ['upgrade', '--plan'],
+          stdout: MemorySink().sink,
+          stderr: MemorySink().sink,
+          releaseSource: source,
+        );
+        expect(
+          source.calls,
+          hasLength(1),
+          reason: 'upgrade --plan looks up once',
+        );
+
+        source.calls.clear();
+        final stderr = MemorySink();
+        await runMacss(
+          const ['doctor'],
+          stdout: MemorySink().sink,
+          stderr: stderr.sink,
+          releaseSource: source,
+        );
+        expect(source.calls, hasLength(1), reason: 'doctor checks the release');
+        // A test run has no installed assets, so doctor fails and reports on stderr;
+        // the release line is there all the same.
+        expect(await stderr.text(), contains('Up to date ($macssVersion)'));
+      },
+    );
+
     // `InstallationPlugin.setup()` registers `upgrade` with no explicit
     // `contract:`, which defaults to `CliContract.none`: an empty contract
     // still rejects an undeclared option before execute() runs.
