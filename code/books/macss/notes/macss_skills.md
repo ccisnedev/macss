@@ -1,8 +1,8 @@
 # MACSS Skills — Diseño y análisis
 
 > **Superseded (2026-07-31).** The open questions in this draft are decided and
-> shipped in 0.2.0. Read [ADR 0003](adr/0003-macss-owns-the-software-lifecycle.md)
-> and Stage 5 of [the roadmap](roadmap.md) for the current design; this file is
+> shipped in 0.2.0. Read [ADR 0003](../../../../docs/adr/0003-macss-owns-the-software-lifecycle.md)
+> and Stage 5 of [the roadmap](../../../../docs/roadmap.md) for the current design; this file is
 > kept as the record of the analysis that led there.
 >
 > How the questions resolved:

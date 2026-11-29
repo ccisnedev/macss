@@ -2,38 +2,35 @@
 
 ## Current Focus
 
-The immediate focus of MACSS is to make the ecosystem boundary explicit and to
-formalize the CLI as the official companion tool of the architecture.
+Status is as of CLI 0.14.4. The ecosystem boundary and the CLI as its official
+companion tool are settled (Stages 1 and 1.5, done); the work since has been the
+lifecycle.
 
-This stage is about nomenclature, ecosystem structure, and command design.
+MACSS is an architecture **and** an engineering methodology, and the CLI carries
+the lifecycle stages the methodology defines: requisition, specification,
+Definition of Ready, delivery, verification and Definition of Done are all
+shipped, together with the `skill` module that deploys the lifecycle skills to AI
+coding hosts. See **Stage 5 - Lifecycle Module Surface**. The work underway is
+hardening that surface (see `code/cli/CHANGELOG.md`, 0.10 to 0.14: the
+query/command split, the shared `skill` module, `upgrade` and `uninstall` from the
+SDK, slug and gap reporting) and the teaching side of it, **Stage 6 - The Written
+Record**.
 
-Since 0.2.0 there is a second axis: MACSS is an architecture **and** an
-engineering methodology, and the CLI now carries the lifecycle stages the
-methodology defines. See **Stage 5 - Lifecycle Module Surface**.
-
-A third axis follows from the second: a methodology has to be teachable, not
-only executable. See **Stage 6 - The Written Record**.
-
-The near-term focus of the methodology axis is **Stage 7 - Environments**. The
-lifecycle stages that remain unbuilt all operate against running systems, so
-they wait until dev, uat, prod and demo exist to operate against.
-
-A fourth axis is incubating, not being built: **Stage 8 - `modular_agent`**, the
-agent runtime that is `modular_api`'s sibling. It has a laboratory and a name,
-and deliberately no code in this repository yet.
+What remains unbuilt on the methodology axis operates against running systems, so
+it waits for **Stage 7 - Environments** (dev, uat, prod, demo): `macss deploy`
+and the stages after Definition of Done.
 
 Running underneath all of them is **Stage 6.5 - Accountability Engineering**,
 which is not scheduled and is not optional. The method already says a human
 answers for what an agent produced; it does not yet say how a human keeps up
 with one. Until it does, every stage above ships a discipline it cannot enforce.
 
-Current operational context:
+A further axis is incubating, not being built: **Stage 8 - `modular_agent`**, the
+agent runtime that is `modular_api`'s sibling. It has a laboratory and a name,
+and deliberately no code in this repository yet.
 
-- `modular_api` has already achieved GraphQL integration.
-- The complementary multi-SDK package ecosystem is already running through
-	publish workflows.
-- The remaining focus is to keep architecture docs and CLI contracts aligned
-	with that delivered state.
+The `api` module has one leaf today, `macss api graphql compile`. Its further
+surface (Stage 2) is open backlog, not the immediate focus.
 
 ## Stage 1 - Ecosystem Naming and CLI Boundary
 
@@ -47,9 +44,11 @@ Current operational context:
 
 ### Status
 
-- `macss` chosen as the official top-level CLI
-- global root commands already exist
-- documentation of ecosystem boundary now established
+**Done.**
+
+- `macss` chosen as the official top-level CLI (0.0.1), with `ma` as its alias
+- global root commands exist: `doctor`, `version`, `upgrade`, `uninstall` (0.0.1)
+- the ecosystem boundary is documented in the README and `docs/architecture.md`
 
 ## Stage 1.5 - Subsystem Milestone Consolidation
 
@@ -57,14 +56,15 @@ Current operational context:
 
 - record the delivery milestone of `modular_api` GraphQL integration
 - record that package publication now exists across Dart, TypeScript, and
-	Python surfaces
+  Python surfaces
 - codify CI/CD command ownership for GraphQL artifacts under
-	`macss api graphql ...`
+  `macss api graphql ...`
 
 ### Status
 
-- milestone achieved in subsystem delivery
-- documentation alignment in progress in the MACSS architecture repository
+**Done.** The milestone is recorded in the ecosystem README, and the CI/CD
+ownership of GraphQL artifacts under `macss api graphql ...` is stated in
+`docs/architecture.md`.
 
 ## Stage 2 - API Module Design
 
@@ -73,20 +73,23 @@ Current operational context:
 - add a first-class `api` module to the CLI
 - define the command grammar for API tooling
 - keep API capabilities under `macss api ...` instead of creating a separate
-	product CLI
+  product CLI
 
 ### Design Direction
 
 The first strong vertical slice of the `api` module is GraphQL tooling for
 `modular_api`.
 
-Planned direction:
+Status: `macss api graphql compile` is **shipped** (before 0.1.0; its help path
+was reworked in 0.1.0). `check` and `schema` are **not built**; they stay as
+candidates, not as the next step:
 
-- `macss api graphql compile`
 - `macss api graphql check`
 - `macss api graphql schema`
 
 ### Open Design Work
+
+Open, and not scheduled:
 
 - decide the exact GraphQL subcommand set
 - define required and optional flags
@@ -97,7 +100,7 @@ Planned direction:
 Additional alignment rule:
 
 - CI/CD GraphQL compile workflows should be described and executed with
-	`macss api graphql compile` as the canonical entrypoint.
+  `macss api graphql compile` as the canonical entrypoint.
 
 ## Stage 3 - Additional MACSS Modules
 
@@ -116,18 +119,25 @@ These are ecosystem modules, not separate top-level product CLIs.
 
 ### Cross-platform target
 
+Status: Windows x64 and Linux x64 are **done** (CI matrix and release assets since
+0.0.1; installers `install.ps1` and `install.sh`). macOS is **open**: no release
+asset exists for it.
+
 The `macss` CLI must operate natively on Windows, Linux, and macOS — the same
 portability expectation Flutter sets. Project scaffolding (`macss project create`) is
 pure file generation and carries no external runtime dependency on any platform.
 
 ### Scaffolding flavors
 
+Status: **open**. `macss project create` stamps one layout; the flavors below
+are not built.
+
 `macss project create` should let the developer choose the technology of each layer while
 keeping the same architectural geometry (the wax foundation stays constant; only
 the stamped implementation changes):
 
 - **db**: `sqlserver` (DACPAC / `.dacpac` workflow) or `postgres` (declarative
-	`pg_schema` workflow)
+  `pg_schema` workflow)
 - **api**: `python`, `dart`, or `typescript` (aligned with the `modular_api` SDKs)
 - **app**: Flutter as the initial base surface
 
@@ -140,17 +150,21 @@ Deployment and provisioning are delegated to the published `macss-devops`
 PowerShell module, not reimplemented in the CLI:
 
 - `macss` (Dart) is the cross-platform front door; `macss-devops` remains the
-	engine where PowerShell is the correct tool (SqlPackage/DACPAC, Docker stack
-	over SSH, Flutter web publish).
+  engine where PowerShell is the correct tool (SqlPackage/DACPAC, Docker stack
+  over SSH, Flutter web publish).
 - Delegation runs through `pwsh`, which is itself cross-platform (Windows, Linux,
-	macOS), so a developer on any OS can deploy the same way.
+  macOS), so a developer on any OS can deploy the same way.
 - `pwsh` and the `macss-devops` module become documented prerequisites of the
-	deploy/provision commands.
+  deploy/provision commands.
 
 This keeps interface unification (one entry point) without implementation
 rewrite, consistent with the separate-surfaces decision.
 
 ### `macss doctor` as dependency preflight
+
+Status: the preflight for `git`, `gh`, `pwsh`, `dotnet`, `sqlpackage`, `docker`
+and `flutter` is **done** (0.3.0). The flavor-specific tools below depend on the
+open flavors.
 
 `macss doctor` owns the responsibility of failing early instead of mid-deploy.
 It should detect missing tooling and print the exact install command for each
@@ -158,7 +172,7 @@ gap rather than a bare error:
 
 - `pwsh` (PowerShell 7+), the `macss-devops` module, `.NET` runtime
 - flavor-specific tools: `pgschema` (postgres), `microsoft.sqlpackage` / DACPAC
-	(sqlserver), Docker, `ssh`, Flutter (app)
+  (sqlserver), Docker, `ssh`, Flutter (app)
 
 Each check reports present/missing and, when missing, the platform-appropriate
 install command, so a developer on any OS can reach a deployable state from a
@@ -166,34 +180,15 @@ single diagnostic run.
 
 ## Stage 3.6 - DevOps Tooling Consolidation
 
-### Ecosystem taxonomy
+**Dropped; superseded by the ecosystem boundary in the README.** This stage
+proposed migrating `macss-devops` into `code/powershell`. The boundary that
+holds is the one in the README: ecosystem components, `macss-devops` included,
+are independent, already published, and live in sibling repositories that MACSS
+references and does not vendor. No `code/powershell` exists, and none is planned.
 
-MACSS distinguishes two kinds of ecosystem members, and this decides where each
-one lives:
-
-- **Runtime products that user apps embed** — e.g. `modular_api` and its SDKs.
-	These stay as sibling repositories, referenced (not vendored) by MACSS, because
-	end-user applications depend on them at runtime and they have a life of their
-	own.
-- **Companion tooling for the MACSS workflow** — the `macss` CLI, documentation,
-	book, templates, and DevOps automation. These live **inside** the macss repo,
-	because no user app embeds them; they exist to serve the MACSS workflow.
-
-### macss-devops migration
-
-Under this taxonomy, `macss-devops` is companion tooling — the deploy/provision
-engine the CLI delegates to — so it belongs in the macss repo at
-`code/powershell`, alongside the CLI at `code/cli`.
-
-- migrate `macss-devops` into `code/powershell` as a fresh English rewrite
-	(git history not preserved; the module is early-stage)
-- preserve the published module identity: same `macss-devops` name, same SemVer
-	line, PSGallery publish workflow path-filtered to `code/powershell/**` for an
-	independent release cadence within the monorepo
-- co-location keeps the CLI ↔ devops delegation contract aligned atomically,
-	removing the cross-repo version dance
-- tracked in `ccisnedev/devops` issues #46 (legacy cmdlet removal) and #47
-	(migration + rewrite)
+The taxonomy it drew still helps: runtime products that user apps embed stay as
+sibling repositories, and the `macss` CLI, documentation, books and templates
+live here.
 
 ## Stage 4 - Companion Tooling Expansion
 
@@ -203,7 +198,7 @@ dispatch.
 Likely areas include:
 
 - templates and project scaffolding
-- prompts and future AI skills
+- prompts and AI skills (the lifecycle skills are shipped; see Stage 5)
 - workflow automation
 - reference assets and book-related tooling — see **Stage 6**
 
@@ -240,17 +235,20 @@ serves each stage:
 
 | Stage | Module | Status |
 |---|---|---|
-| inception | `macss project` | **shipped** (0.3.0) — `create` / `check` |
-| requisition | `macss requisition` | **shipped** (0.4.0) — the PO's form, published as the issue |
+| inception | `macss project` | **shipped** (0.3.0) — `create` / `check` / `adopt` |
+| requisition | `macss requisition` | **shipped** (0.4.0) — the PO's form, published as the issue. `activate` and `list` since 0.7.0, `prune` since 0.9.0 |
 | specification | `macss specification` | **shipped** (0.4.0) — the contract, appended to that same issue |
 | definition of ready | `macss dor` | **shipped** (0.4.0) — composes both gates plus "the issue exists" |
-| implementation | skills + `macss diagnosis`, `macss plan` | `macss-analyze` / `macss-plan` / `macss-execute` — **shipped** (0.5.0). The two documents the phases produce become artifacts with modules of their own; `execute` produces code, so it gets none |
+| implementation | skills + `macss diagnosis`, `macss plan` | `macss-analyze` / `macss-plan` / `macss-execute` — **shipped** (0.5.0); the `skill` module that deploys them is shared with `inquiry` through `datajack` since 0.12.0. The two documents the phases produce become artifacts with modules of their own; `execute` produces code, so it gets none |
 | ci | none — the platform's | GitHub Actions. MACSS states the expectation; it does not own the runner |
 | review | none — the platform's | a gate, methodological. Fires on the PR, so the instrument is platform review with custom instructions, not a MACSS command |
 | delivery | `macss delivery` | **shipped** (0.9.0) — what was built, published as the PR |
 | verification | `macss verification` | **shipped** (0.9.0) — the evidence, appended to that same PR |
 | definition of done | `macss dod` | **shipped** (0.9.0) — composes both gates plus "the PR exists"; review joins when the platform integration exists |
-| deploy | `macss deploy` | planned — delegates to `macss-devops` (Stage 3.5) |
+| deploy | `macss deploy` | planned, **open** — delegates to `macss-devops` (Stage 3.5) |
+
+Since 0.10.0 every route is a query or a command (the command surface itself
+was unchanged), and since 0.14.0 `upgrade` and `uninstall` come from the SDK.
 
 There is no `macss issue` module. One requirement is one issue, and the issue is
 a **consequence** of publishing the requisition, not a separate artifact someone
@@ -487,34 +485,15 @@ Should MACSS later gain a `macss implementation` module that drives the method
 itself, it belongs here and needs no engine from elsewhere. Building a
 `macss fsm` would not — that re-absorbs the laboratory.
 
-### Inception: `create` becomes `macss project create`
+### Inception: `create` became `macss project create`
 
-`create` is the entry point to the whole methodology — a project has to exist
-before anything can be requested of it — but it is a bare root-level command,
-not a module. That is the one stage with no module name.
-
-The resolution is **not** a new `init` module: the CLI grammar in
-`architecture.md` reserves modules for nouns and verbs for leaf actions, and
-`init` is a verb. Neither is an invented codename, which would make a core
-surface unguessable for the sake of novelty. The stage's noun is already in the
-vocabulary — **`project`** — and the three commands it needs are the same
-concern at three moments:
-
-```text
-macss project create   # from nothing: scaffold the canonical structure
-macss project check    # diagnose: what is missing, what is extra
-macss project adopt    # retrofit: bring an existing project to the canon
-```
-
-`check` and `adopt` answer the question `create` cannot: *what if a project
-already exists and should adopt MACSS?* Grouping all three under `project` also
-puts the canon's verification next to its materialization, which is what keeps
-`macss project create` producing a project that satisfies
+**Done.** The root-level `create` was deprecated in 0.3.0 and removed in 0.5.0.
+`project` is the noun the vocabulary already had, and its three commands are the
+same concern at three moments: `create` (from nothing), `check` (diagnose) and
+`adopt` (retrofit an existing project). The reasoning is ADR 0004 and ADR 0002's
+grammar rule: modules are nouns, verbs sit at the leaves, so `init` could not
+name a module. `macss project create` produces a project that satisfies
 `code/books/macss/src/es/project-structure.md`.
-
-The root-level `macss create` alias shipped deprecated in 0.3.0 and was removed
-in 0.5.0: `project` is where scaffolding lives, and a second name for it only
-made the grammar ambiguous about which nouns own what.
 
 ## Stage 6 - The Written Record: Two Books
 
@@ -777,6 +756,10 @@ against them long enough to learn what a command would have to do.
 
 ## Stage 8 - `modular_agent`: the Agent Runtime
 
+The grant a module's `policy.yaml` carries is specified as an artifact in
+[The Grant Envelope](specs/grant-envelope/README.md) (draft v0.1), which realizes
+ADR 0006.
+
 MACSS has a second runtime product coming, and it is being incubated the same way the
 method was.
 
@@ -970,11 +953,11 @@ the two books of Stage 6.
 
 ## Immediate Next Step
 
-The next immediate step is to finalize the `api` module contracts after the
-already achieved subsystem milestone, so implementation and documentation remain
-synchronized.
-
-The key decision already taken is this:
+The immediate work is the lifecycle surface (Stage 5), not the `api` module:
+keeping the shipped stages coherent as they are used, and settling what sits
+beyond Definition of Done once Stage 7 gives it something to run against.
+Whatever of Stage 2 or Stage 3 is picked up later, the decisions already taken
+hold:
 
 - the official command remains `macss`
 - subsystem tooling lives under modules

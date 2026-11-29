@@ -190,3 +190,4 @@ impossible. Rule 5 is the only defence against a bad grant, and it is a statisti
 - `docs/roadmap.md`, Stage 8 — `modular_agent`, where the module's `policy.yaml` lives
 - `cacsi-dev/helper`, `docs/research/state_of_the_art_2026.md` §4 — the per-act review
   pattern this ADR declines, and the sources for it
+- [`docs/specs/grant-envelope`](../specs/grant-envelope/README.md) — the envelope that carries the grant, specified as an artifact (draft v0.1)

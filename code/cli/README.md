@@ -3,6 +3,12 @@
 The `macss` command line. Dart, compiled to a single executable that ships with
 its `assets/` folder.
 
+- **Installing it, and the commands it offers:** the
+  [root README](../../README.md#install) covers the installers and the
+  [command tree](../../README.md#commands). `macss help` lists every route on
+  the machine.
+- **What changed in each release:** [CHANGELOG.md](CHANGELOG.md).
+
 ## Development build
 
 Assets are resolved relative to the executable: two directories above it, in
