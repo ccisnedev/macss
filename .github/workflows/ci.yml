@@ -1,14 +1,21 @@
 name: CI
 
+# `code/site/**` is here because the `site` job exists to catch a broken site
+# before `pages.yml` deploys it; filtering on `code/cli/**` alone meant a change
+# to the site itself never ran that check (#92).
 on:
   push:
     branches: [main]
     paths:
       - 'code/cli/**'
+      - 'code/site/**'
+      - '.github/workflows/ci.yml'
   pull_request:
     branches: [main]
     paths:
       - 'code/cli/**'
+      - 'code/site/**'
+      - '.github/workflows/ci.yml'
 
 defaults:
   run:
