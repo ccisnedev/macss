@@ -183,6 +183,66 @@ void main() {
       expect(cmd.validate(), contains('<slug> is required'));
     });
 
+    group('a slug names one requisition', () {
+      void holdSlugElsewhere() {
+        Directory(
+          p.join(tempDir.path, 'docs', 'requisitions', '20260701-demo'),
+        ).createSync(recursive: true);
+      }
+
+      test('33-1: refuses a slug held by a folder of another date', () {
+        holdSlugElsewhere();
+
+        final failure = newCommand().validate();
+
+        expect(failure, contains('docs/requisitions/20260701-demo'));
+        expect(failure, contains('another slug'));
+        expect(file('$folder/requisition.md').existsSync(), isFalse);
+        expect(file('.macss/active_requisition.yaml').existsSync(), isFalse);
+      });
+
+      test('33-2: validation refuses it, so --plan and --apply both do', () {
+        holdSlugElsewhere();
+
+        // `validate()` runs before either mode; nothing past it is reached.
+        expect(newCommand().validate(), isNotNull);
+      });
+
+      test('33-3: the same day, the same folder, stays idempotent', () async {
+        await open();
+
+        expect(newCommand().validate(), isNull);
+        final again = await open();
+        expect(again.did.map((d) => d.verb), contains('keep'));
+      });
+
+      test('33-4: the legacy repo-root layout counts as taking the slug', () {
+        Directory(
+          p.join(tempDir.path, 'requisitions', 'demo'),
+        ).createSync(recursive: true);
+
+        expect(newCommand().validate(), contains('requisitions/demo'));
+      });
+
+      test('33-6: a project with duplicates can open a different slug', () {
+        for (final f in ['20260701-demo', '20260702-demo']) {
+          Directory(
+            p.join(tempDir.path, 'docs', 'requisitions', f),
+          ).createSync(recursive: true);
+        }
+        declareLanguage('es');
+        final cmd = RequisitionNewCommand(
+          RequisitionNewInput(slug: 'fresh'),
+          resolver: resolver,
+          workingDirectory: tempDir.path,
+          now: clock,
+        );
+
+        expect(cmd.validate(), isNull);
+        expect(newCommand().validate(), contains('20260701-demo'));
+      });
+    });
+
     test('names every file it would open, and opens none', () async {
       final previews = await previewCommand(newCommand());
 

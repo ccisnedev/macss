@@ -140,11 +140,23 @@ class ScaffoldDocumentCommand
     // Ambiguity is answered with the candidates, never resolved by picking one.
     final ambiguous = ambiguousRequisitionFailure(workingDirectory, input.slug);
     if (ambiguous != null) return ambiguous;
+    final undeclared = undeclaredLanguageFailure(workingDirectory);
     if (_dir == null) {
+      // Both gaps at once. Reporting only the requisition sent people to open
+      // one in a project that was never adopted, and the missing declaration
+      // surfaced only afterwards: the gap that blocks everything else has to
+      // be named first, not discovered second (#48).
+      if (undeclared != null) {
+        return 'No requisition found, and this project does not declare a '
+            'language.\n'
+            'Two steps, in this order:\n'
+            '  1. macss project adopt --lang <en|es> --apply\n'
+            '  2. macss requisition new --apply <slug>  '
+            '(or point at one with --slug <slug>)';
+      }
       return 'No requisition found: run `macss requisition new --apply <slug>` '
           'first, or point at one with --slug <slug>.';
     }
-    final undeclared = undeclaredLanguageFailure(workingDirectory);
     if (undeclared != null) return undeclared;
 
     return null;

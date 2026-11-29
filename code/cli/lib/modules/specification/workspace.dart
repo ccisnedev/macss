@@ -47,15 +47,18 @@ String requisitionDir(String root, String folder) =>
 
 /// Repo-relative (posix) path of a requisition folder — for messages and the
 /// active-requisition pointer.
-String requisitionRelDir(String folder) => p.posix.join(_base[0], _base[1], folder);
+String requisitionRelDir(String folder) =>
+    p.posix.join(_base[0], _base[1], folder);
 
 /// The repo-relative (posix) path of the active requisition, read from
 /// `.macss/active_requisition.yaml`, or null when the pointer is absent.
 String? activeRequisitionPath(String root) {
   final f = File(p.join(root, workspaceDirName, activeRequisitionFileName));
   if (!f.existsSync()) return null;
-  final m = RegExp(r'^path:\s*(.+)$', multiLine: true)
-      .firstMatch(f.readAsStringSync());
+  final m = RegExp(
+    r'^path:\s*(.+)$',
+    multiLine: true,
+  ).firstMatch(f.readAsStringSync());
   return m?.group(1)?.trim();
 }
 
@@ -125,6 +128,50 @@ String? ambiguousRequisitionFailure(String root, String? slug) {
       'Name one of them exactly with --slug.';
 }
 
+/// The usage error to report when opening the requisition [folder] under
+/// [slug] would give a second requisition the same name, or null when the slug
+/// is free.
+///
+/// A slug is the identity a person types; the date prefix only makes folder
+/// *names* unique. Refusing here, where the tool is the one creating the
+/// folder, is better than correcting at read time what it could have declined
+/// to make (#33). The read-time refusal ([ambiguousRequisitionFailure]) stays:
+/// it protects projects that already have duplicates or folders that arrived by
+/// hand.
+///
+/// The slug is held by a folder `<YYYYMMDD>-<slug>`, by one named exactly
+/// `<slug>`, or by the legacy repo-root `requisitions/<slug>/`. The [folder]
+/// about to be opened does not count against itself, so running the same
+/// command again on the same day stays idempotent.
+///
+/// A project that already has duplicates is not blocked: this only judges the
+/// slug being opened, and the only way through is another name — there is
+/// deliberately no bypass. Whatever creates requisition folders, including a
+/// fetch from a published issue, calls this before creating one.
+String? slugTakenFailure(String root, String slug, {required String folder}) {
+  final dated = RegExp('^\\d{8}-${RegExp.escape(slug)}\$');
+  final holders = <String>[];
+
+  final base = Directory(p.join(root, _base[0], _base[1]));
+  if (base.existsSync()) {
+    for (final d in base.listSync().whereType<Directory>()) {
+      final name = p.basename(d.path);
+      if (name != folder && (name == slug || dated.hasMatch(name))) {
+        holders.add(requisitionRelDir(name));
+      }
+    }
+    holders.sort();
+  }
+  if (Directory(p.join(root, 'requisitions', slug)).existsSync()) {
+    holders.add(p.posix.join('requisitions', slug));
+  }
+  if (holders.isEmpty) return null;
+
+  return '"$slug" already names a requisition:\n'
+      '${holders.map((h) => '  $h').join('\n')}\n'
+      'A slug names one requisition: choose another slug.';
+}
+
 /// Records the **active** requisition in `.macss/active_requisition.yaml` so other
 /// commands can resolve the folder without repeating the slug. Overwrites any
 /// previous pointer (the newest `specification new` wins).
@@ -141,8 +188,9 @@ void writeActiveRequisition(
   // Through `ensureWorkspace`: the pointer and the plan files are two paths
   // into the same directory, and both must find it already ignoring itself.
   ensureWorkspace(root);
-  File(p.join(root, workspaceDirName, activeRequisitionFileName))
-      .writeAsStringSync(
+  File(
+    p.join(root, workspaceDirName, activeRequisitionFileName),
+  ).writeAsStringSync(
     '# MACSS — active requisition pointer (local; git-ignored)\n'
     'slug: $slug\n'
     'path: $relDir\n'

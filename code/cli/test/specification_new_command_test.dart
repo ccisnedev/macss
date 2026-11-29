@@ -166,5 +166,30 @@ void main() {
         contains('macss project adopt --lang <en|es>'),
       );
     });
+
+    // Both gaps at once: reporting one at a time hides the one that blocks.
+    test('48-1: no requisition and no language names both gaps', () {
+      final failure = contractCommand().validate();
+
+      expect(failure, contains('No requisition found'));
+      expect(failure, contains('does not declare a language'));
+      expect(
+        failure!.indexOf('macss project adopt --lang <en|es> --apply'),
+        lessThan(failure.indexOf('macss requisition new')),
+        reason: 'adopting is the first step',
+      );
+    });
+
+    test(
+      '48-3: with only the requisition missing, the message is as before',
+      () {
+        writeProjectConfig(tempDir.path, language: 'en');
+
+        final failure = contractCommand().validate();
+
+        expect(failure, contains('No requisition found'));
+        expect(failure, isNot(contains('does not declare')));
+      },
+    );
   });
 }
