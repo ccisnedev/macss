@@ -73,20 +73,6 @@ contain multiple assets and companion surfaces, including:
 In this model, `modular_api` is a subsystem inside MACSS, not the umbrella
 product itself.
 
-## Milestone Update (June 2026)
-
-The ecosystem reached an important execution milestone:
-
-- `modular_api` completed GraphQL integration as a production subsystem
-	capability.
-- The complementary package ecosystem is active across Dart, TypeScript, and
-	Python.
-- Release automation for the package train is operating with publish workflows
-	and validation gates.
-
-This milestone validates the original boundary: MACSS as ecosystem root,
-`modular_api` as a key subsystem component.
-
 ## Official CLI Boundary
 
 The official command-line product is `macss`.
@@ -113,6 +99,7 @@ Examples:
 - `macss doctor`
 - `macss version`
 - `macss upgrade`
+- `macss uninstall`
 
 These commands remain root-level because they are not owned by a single
 subsystem module.
@@ -121,12 +108,11 @@ subsystem module.
 
 Module commands are owned by a subsystem.
 
-Planned examples:
-
-- `macss api ...`
-- `macss app ...`
-- `macss db ...`
-- `macss ai ...`
+The registered modules are `project`, `requisition`, `specification`, `dor`,
+`delivery`, `verification`, `dod`, `api` and `skill`. The README holds the
+command table ([Commands](../README.md#commands)); this document does not
+repeat it. Modules for `app`, `db` and `ai` are still open items in the
+[roadmap](roadmap.md), and none is registered.
 
 Each module can define its own nested surfaces and leaf actions.
 
@@ -135,13 +121,8 @@ Each module can define its own nested surfaces and leaf actions.
 Where a module has multiple distinct surfaces, the command tree should preserve
 that boundary instead of collapsing everything into the module root.
 
-For the API subsystem, the first planned surface is GraphQL.
-
-Preferred shape:
-
-- `macss api graphql compile`
-- `macss api graphql check`
-- `macss api graphql schema`
+For the API subsystem, the surface is GraphQL, and its one action today is
+`macss api graphql compile`.
 
 Avoid collapsing this into `macss api compile` unless the API subsystem is
 proven to have only one meaningful build surface. At the moment, that would be
@@ -172,7 +153,6 @@ Examples:
 - `macss dor check`
 - `macss skill deploy --apply`
 - `macss api graphql compile --apply`
-- `macss db migrate --apply` *(planned; the `db` module does not exist yet)*
 
 Rule 3 is load-bearing, not cosmetic. When `create` needed a module of its own,
 `init` was rejected for it — `init` is a verb, so it cannot name a module without
@@ -181,8 +161,10 @@ groups the three commands that share one concern: `create` materializes the
 canon, `check` verifies it, `adopt` retrofits it.
 
 The modules split along the lifecycle MACSS defines
-(`requisition → specification → issue → implementation → verification → deploy`)
-and the subsystems it tools (`api`, `db`, `app`). See Stage 5 of the roadmap.
+(`requisition → specification → Definition of Ready → delivery → verification →
+Definition of Done`, modules `requisition`, `specification`, `dor`, `delivery`,
+`verification` and `dod`) and the subsystems it tools (`api` today). See Stage 5
+of the roadmap.
 
 ## Why `macss` Instead of `modular_api`
 
@@ -190,7 +172,7 @@ Using `modular_api` as the top-level CLI would incorrectly center one subsystem
 as if it were the entire ecosystem.
 
 That would become harder to defend as MACSS grows to include additional modules
-such as `app`, `db`, `ai`, templates, and future automation.
+such as `app`, `db` and `ai` (open in the roadmap), templates, and automation.
 
 Therefore the architectural boundary is:
 
@@ -204,13 +186,15 @@ command surface.
 
 ## Current Implementation State
 
-The CLI uses a modular structure internally and is being extended for API
-surfaces.
+The CLI registers nine modules besides the global commands (`doctor`,
+`version`, `upgrade`, `uninstall`): `api`, `specification`, `dor`, `dod`,
+`delivery`, `verification`, `skill`, `project` and `requisition`. `skill` is the
+module every `modular_cli_sdk` CLI mounts from `datajack`; the others live
+under `lib/modules/`.
 
 - one root entry point in `bin/main.dart`
 - one public runtime entry in `runMacss(...)`
-- one global module already stabilized
-- API GraphQL surface under active integration and hardening
+- one builder per module under `lib/modules/<module>/`
 
 That structure keeps subsystem growth compatible with the same CLI identity,
 including CI/CD usage for GraphQL artifact workflows.
@@ -255,24 +239,3 @@ running either.
 - **the gates** — `requisition_gate`, `specification_gate`, `delivery_gate`,
   `verification_gate`. These are the method rather than the framework: what a
   document must contain before it is worth publishing
-
-## Next Design Slice
-
-The next strong design stage is hardening and completing the `api` module
-surface.
-
-Its first vertical slice is GraphQL artifact workflows for `modular_api`
-compile mode, already validated as the priority integration path.
-
-The next closure pass must define:
-
-- subcommand tree
-- configuration discovery
-- input sources
-- output directory contract
-- validation behavior
-- exit code contract
-- CI/CD usage expectations
-
-The key architectural point is already settled: this work belongs under
-`macss api graphql`, not under a separate top-level CLI brand.
