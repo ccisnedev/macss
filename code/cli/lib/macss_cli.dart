@@ -60,6 +60,10 @@ List<String> normalizeMacssArgs(List<String> args) {
 
 /// Configures the CLI, registers all commands, and dispatches [args].
 ///
+/// [releaseSource] is where `doctor`'s release check and `upgrade` look the
+/// latest release up. Left out, they ask GitHub, which is what the built CLI
+/// (`bin/main.dart`) does; a test passes its own so it never reaches the network.
+///
 /// Returns a process exit code.
 Future<int> runMacss(
   List<String> args, {
@@ -67,6 +71,7 @@ Future<int> runMacss(
   io.IOSink? stderr,
   GraphqlCompileRunner? graphqlCompileRunner,
   String? workingDirectory,
+  CliReleaseSource? releaseSource,
 }) async {
   final cli = ModularCli(
     suggestionDistance: 2,
@@ -83,7 +88,12 @@ Future<int> runMacss(
   cli
     ..plugin(const DoctorPlugin())
     ..plugin(MacssDoctorChecksPlugin(assets: assets))
-    ..plugin(InstallationPlugin(config: _installationConfig));
+    ..plugin(
+      InstallationPlugin(
+        config: _installationConfig,
+        releaseSource: releaseSource,
+      ),
+    );
 
   cli.module('', (m) => buildGlobalModule(m));
   cli.module(
