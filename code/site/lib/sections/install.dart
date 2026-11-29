@@ -31,6 +31,11 @@ class Install extends StatelessComponent {
         code([.text('ma')]),
         .text(' alias.'),
       ]),
+      p([
+        .text(
+          'Prebuilt binaries are provided for Linux x64 and Windows x64 only.',
+        ),
+      ]),
       p(classes: 'aside', [
         .text('Both scripts are worth a minute before you run them: '),
         a(href: 'https://macss.ccisne.dev/install.ps1', [.text('install.ps1')]),

@@ -22,12 +22,31 @@ class Cli extends StatelessComponent {
           'nothing.',
     ),
     (
+      'macss specification new --apply',
+      'Write the contract template into the active requisition: the acceptance '
+          'criteria the work will be held to.',
+    ),
+    (
       'macss dor check',
       'Definition of Ready: the request, the contract, and a published issue.',
     ),
     (
       'macss delivery publish --apply',
       'Push the branch and open the pull request from the delivery.',
+    ),
+    (
+      'macss verification new --apply',
+      'Open the record: every criterion of the frozen contract, unjudged, '
+          'waiting for evidence.',
+    ),
+    (
+      'macss dod check',
+      'Definition of Done: the delivery and verification gates, and the pull '
+          'request that carries them.',
+    ),
+    (
+      'macss project adopt --lang <en|es> --apply',
+      'Create what an existing project is missing to follow the canon.',
     ),
     (
       'macss skill deploy --host <hosts> --scope <global|repo> --all --apply',
@@ -53,9 +72,11 @@ class Cli extends StatelessComponent {
     children: [
       p([
         .text(
-          'It carries the delivery cycle end to end: it opens the '
+          'It carries the delivery cycle end to end, in four stages: '
+          'requisition, specification, delivery, verification. It opens the '
           'requisition, adds the contract, publishes both to a GitHub issue, '
-          'runs the stage gates, and takes the delivery and its evidence to a '
+          'runs the gates (Definition of Ready before the work, Definition of '
+          'Done after it), and takes the delivery and its evidence to a '
           'pull request.',
         ),
       ]),

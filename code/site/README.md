@@ -18,10 +18,17 @@ gone — see the design system's journal for what that cost and why.
 ## Building
 
 ```bash
-dart pub global activate jaspr_cli
+dart pub global activate jaspr_cli 0.23.4
 jaspr serve                          # http://localhost:8080
 jaspr build                          # → build/jaspr/
 ```
+
+CI builds with Dart 3.12.2 and `jaspr_cli` 0.23.4 (see `.github/workflows/pages.yml`
+and `ci.yml`). Use Dart 3.12.x locally as well: `pubspec.lock` resolves only below
+Dart 3.13, because `jaspr_builder` 0.23.x needs analyzer 12 and every
+`build_web_compilers` that accepts a newer SDK needs analyzer 13
+([#92](https://github.com/ccisnedev/macss/issues/92)). The pins go when a stable
+jaspr 0.24 is adopted.
 
 `build/jaspr/packages/` is emitted by `build_web_compilers` and referenced by
 nothing, since there is no client entrypoint. It is dropped before publishing.
