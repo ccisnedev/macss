@@ -8,7 +8,7 @@ The project is pre-1.0. Security fixes are released for the **latest minor versi
 
 | Component | Supported |
 |---|---|
-| `macss` CLI and templates | latest minor (currently 0.14.x) |
+| `macss` CLI and templates | latest minor |
 
 ## Reporting a vulnerability
 
