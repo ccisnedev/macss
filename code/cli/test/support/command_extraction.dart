@@ -164,7 +164,7 @@ bool _isProseModuleNoun(String command) {
 ///   module; every actual invocation of this surface already appears with
 ///   its leaf action (`... compile`) and is covered on its own.
 /// - `macss guide deploy` (with or without `--host claude`):
-///   `docs/macss_skills.md` introduces `macss-guide` itself as "(nombre
+///   `code/books/macss/notes/macss_skills.md` introduces `macss-guide` itself as "(nombre
 ///   provisional)" ["provisional name"] with the command's own placement
 ///   marked "Pendiente de decisión" ["pending decision"] — proposed, not
 ///   shipped. No `guide` module exists in `lib/modules`.

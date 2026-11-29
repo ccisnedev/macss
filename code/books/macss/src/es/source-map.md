@@ -29,10 +29,10 @@ que el libro se mueve.
 
 Migrado a capitulos activos del libro:
 
-- docs/analyse/architecture_research.md -> Parte I y Parte II
-- docs/analyse/lengua_macss.md -> glossary
-- docs/analyse/testing.md -> testing-and-gates
-- docs/analyse/chapters.md -> SUMMARY.md
+- code/books/macss/notes/architecture_research.md -> Parte I y Parte II
+- code/books/macss/notes/lengua_macss.md -> glossary
+- code/books/macss/notes/testing.md -> testing-and-gates
+- code/books/macss/notes/chapters.md -> SUMMARY.md
 
 ADR log:
 
