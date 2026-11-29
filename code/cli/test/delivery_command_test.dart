@@ -37,8 +37,12 @@ void main() {
       state: RequisitionState.ready,
       issue: 56,
     ).write(dir());
-    writeActiveRequisition(root.path,
-        slug: 'demo', relDir: folder, isoDate: '2026-08-12');
+    writeActiveRequisition(
+      root.path,
+      slug: 'demo',
+      relDir: folder,
+      isoDate: '2026-08-12',
+    );
   });
 
   tearDown(() {
@@ -46,30 +50,32 @@ void main() {
   });
 
   ScaffoldDocumentCommand opener() => deliveryNewCommand(
-        DeliveryNewInput(),
-        resolver: TemplateResolver(assets),
-        workingDirectory: root.path,
-        now: () => DateTime(2026, 8, 12),
-      );
+    DeliveryNewInput(),
+    resolver: TemplateResolver(assets),
+    workingDirectory: root.path,
+    now: () => DateTime(2026, 8, 12),
+  );
 
   Future<DeliveryNewOutput> open() async => await applyCommand(opener());
 
   /// A repository whose HEAD is a branch of its own, unless told otherwise.
-  DeliveryCheckCommand check({String head = 'feat/x', String? base = 'origin/main'}) =>
-      DeliveryCheckCommand(
-        DeliveryCheckInput(),
-        workingDirectory: root.path,
-        assets: assets,
-        runGit: (args) {
-          if (args.last == 'HEAD') return ProcessResult(0, 0, '$head\n', '');
-          if (args.last == 'origin/HEAD') {
-            return base == null
-                ? ProcessResult(0, 128, '', 'fatal: ambiguous argument')
-                : ProcessResult(0, 0, '$base\n', '');
-          }
-          return ProcessResult(0, 1, '', '');
-        },
-      );
+  DeliveryCheckCommand check({
+    String head = 'feat/x',
+    String? base = 'origin/main',
+  }) => DeliveryCheckCommand(
+    DeliveryCheckInput(),
+    workingDirectory: root.path,
+    assets: assets,
+    runGit: (args) {
+      if (args.last == 'HEAD') return ProcessResult(0, 0, '$head\n', '');
+      if (args.last == 'origin/HEAD') {
+        return base == null
+            ? ProcessResult(0, 128, '', 'fatal: ambiguous argument')
+            : ProcessResult(0, 0, '$base\n', '');
+      }
+      return ProcessResult(0, 1, '', '');
+    },
+  );
 
   DoctorCheck named(DeliveryCheckOutput out, String name) =>
       out.checks.firstWhere((c) => c.name == name);
@@ -79,8 +85,10 @@ void main() {
       await open();
 
       expect(file('$folder/delivery.md').existsSync(), isTrue);
-      expect(file('$folder/delivery.md').readAsStringSync(),
-          contains('# Delivery'));
+      expect(
+        file('$folder/delivery.md').readAsStringSync(),
+        contains('# Delivery'),
+      );
     });
 
     test('is idempotent — a second run keeps what is there', () async {
@@ -90,8 +98,24 @@ void main() {
       final out = await open();
 
       expect(out.kept, isTrue);
-      expect(file('$folder/delivery.md').readAsStringSync(),
-          'WRITTEN BY THE AGENT');
+      expect(
+        file('$folder/delivery.md').readAsStringSync(),
+        'WRITTEN BY THE AGENT',
+      );
+    });
+
+    test('48-2: no requisition and no language names both gaps', () {
+      Directory(dir()).deleteSync(recursive: true);
+      File(p.join(root.path, '.macss', 'config.yaml')).deleteSync();
+
+      final failure = opener().validate();
+
+      expect(failure, contains('No requisition found'));
+      expect(failure, contains('does not declare a language'));
+      expect(
+        failure!.indexOf('macss project adopt --lang <en|es> --apply'),
+        lessThan(failure.indexOf('macss requisition new')),
+      );
     });
 
     // That exactly one of --plan and --apply is required is the SDK's rule,

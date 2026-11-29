@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.14.4]
+
+### Fixed
+
+- **A slug names one requisition.** `requisition new` is refused, in `--plan`
+  and `--apply`, when another folder already holds the slug (a dated
+  `docs/requisitions/<date>-<slug>` or the legacy `requisitions/<slug>`); the
+  message names it and asks for another slug, and nothing is created. Re-running
+  on the same day stays idempotent, and projects that already have duplicates
+  are not blocked (#33).
+- **The gap that blocks is reported.** `specification new` and `delivery new`
+  in a project with no requisition and no declared language name both gaps and
+  start with `macss project adopt` (#48).
+
 ## [0.14.3]
 
 ### Fixed

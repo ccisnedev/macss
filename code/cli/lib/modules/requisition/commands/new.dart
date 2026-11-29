@@ -125,7 +125,14 @@ class RequisitionNewCommand
     final undeclared = undeclaredLanguageFailure(workingDirectory);
     if (undeclared != null) return undeclared;
 
-    return null;
+    // The slug is the identity: refuse before anything is created, in both
+    // --plan and --apply. Today's own folder is not a conflict, so a second run
+    // on the same day stays idempotent.
+    return slugTakenFailure(
+      workingDirectory,
+      input.slug,
+      folder: datedFolder(input.slug, now()),
+    );
   }
 
   /// The project's language, declared once. Safe once validation has passed.
