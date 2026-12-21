@@ -11,9 +11,9 @@ dependencies:
   cli_router: ^0.2.1
   modular_api: ^0.6.1
   modular_api_sqlserver: ^0.6.0
-  modular_cli_sdk: ^0.8.3
+  modular_cli_sdk: ^0.11.0
   path: ^1.9.1
-  datajack: ^0.2.0
+  datajack: ^0.3.0
   skillwire: ^0.2.0
   yaml: ^3.1.3
 
