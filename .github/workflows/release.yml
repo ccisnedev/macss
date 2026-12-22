@@ -1,79 +1,61 @@
+# Releases.
+#
+# On every push to main, release-please updates one Release PR with the next
+# version and the CHANGELOG entry, read from the Conventional Commit titles of
+# the squash-merged pull requests that touched code/cli/. Merging a feature
+# releases nothing.
+#
+# Merging the Release PR bumps code/cli/pubspec.yaml and
+# lib/src/version.dart, creates the tag v<version> and its GitHub release, and
+# the build job below compiles and uploads the binaries `macss upgrade` and the
+# installers download. Until the uploads finish, the new release has no
+# assets; an upgrade in that window fails and keeps the installed version.
+#
+# Token: RELEASE_PLEASE_TOKEN (a fine-grained token with contents and
+# pull-requests write) when it exists. With the default GITHUB_TOKEN, GitHub
+# does not run CI on the Release PR it opens, so its checks never report.
+
 name: Release
 
 on:
   push:
     branches: [main]
-    paths:
-      - 'code/cli/pubspec.yaml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
 
 defaults:
   run:
     working-directory: code/cli
 
 jobs:
-  # ─── Job 1: Verify this is a version bump ──────────────────────────────────
-  check-version:
-    name: Check version
+  release-please:
+    name: release-please
     runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.read.outputs.version }}
-      tag: ${{ steps.read.outputs.tag }}
-      should_release: ${{ steps.check.outputs.should_release }}
-    steps:
-      # No history needed: the tag is looked up on the remote, not locally.
-      - uses: actions/checkout@v4
-
-      - name: Read version from pubspec.yaml
-        id: read
-        run: |
-          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //')
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
-          echo "Detected version: $VERSION"
-
-      # A merge that does not raise the version is the ordinary case — a
-      # refactor, a doc fix, a dependency bump. It is not a failed release; it
-      # is no release. Failing it painted `main` red on every such merge, which
-      # is how a red mark stops meaning anything.
-      - name: Check if tag already exists
-        id: check
-        run: |
-          TAG="${{ steps.read.outputs.tag }}"
-          if git ls-remote --tags --exit-code origin "refs/tags/$TAG" >/dev/null 2>&1; then
-            echo "Tag $TAG already exists on remote. Skipping release."
-            echo "should_release=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "Tag $TAG not found. Proceeding with release."
-            echo "should_release=true" >> "$GITHUB_OUTPUT"
-          fi
-
-  # ─── Job 2: Create GitHub release ──────────────────────────────────────────
-  create-release:
-    name: Create GitHub Release
-    runs-on: ubuntu-latest
-    needs: check-version
-    if: needs.check-version.outputs.should_release == 'true'
     permissions:
       contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.rp.outputs['code/cli--release_created'] }}
+      tag: ${{ steps.rp.outputs['code/cli--tag_name'] }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: googleapis/release-please-action@v4
+        id: rp
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
 
-      - name: Create release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release create "${{ needs.check-version.outputs.tag }}" \
-            --title "macss ${{ needs.check-version.outputs.tag }}" \
-            --notes "See CHANGELOG.md for details." \
-            --draft=false \
-            --prerelease=false
-
-  # ─── Job 3: Build and upload binaries ──────────────────────────────────────
+  # ─── Build and upload binaries to the release release-please created ──────
   build:
     name: Build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    needs: [check-version, create-release]
-    if: needs.check-version.outputs.should_release == 'true'
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
     permissions:
       contents: write
     strategy:
@@ -89,6 +71,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-please.outputs.tag }}
 
       - uses: dart-lang/setup-dart@v1
         with:
@@ -143,4 +127,4 @@ jobs:
       - name: Upload asset to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ needs.check-version.outputs.tag }}" "${{ matrix.asset_name }}" --clobber
+        run: gh release upload "${{ needs.release-please.outputs.tag }}" "${{ matrix.asset_name }}" --clobber
