@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format loosely follows [Keep a Changelog](https://keepachangelog.com/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.14.5](https://github.com/ccisnedev/macss/compare/v0.14.4...v0.14.5) (2026-12-22)
+
+
+### Bug Fixes
+
+* **cli:** adopt modular_cli_sdk 0.11 and datajack 0.3 ([#98](https://github.com/ccisnedev/macss/issues/98)) ([41855aa](https://github.com/ccisnedev/macss/commit/41855aab77e031ea26204d772fb03d67f041abcc))
+* **cli:** adopt modular_cli_sdk 0.12 and datajack 0.3.1 ([#99](https://github.com/ccisnedev/macss/issues/99)) ([bf436b4](https://github.com/ccisnedev/macss/commit/bf436b4ca03c54c3c4e3ccdc64f50e6df01bf948))
+
 ## [0.14.4]
 
 ### Fixed
