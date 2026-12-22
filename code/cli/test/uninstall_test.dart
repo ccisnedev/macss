@@ -34,6 +34,10 @@ class FakePlatformOps implements PlatformOps {
   @override
   String get binaryName => 'macss';
 
+  // Linux semantics: the directory is gone when scheduleDeletion returns.
+  @override
+  bool get defersDeletion => false;
+
   @override
   String get assetName => 'macss-linux-x64.tar.gz';
 

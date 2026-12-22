@@ -78,11 +78,13 @@ void main() {
       expect(said, contains('0.11.0'));
     });
 
-    test('says when it extracts, and where', () async {
+    // Since modular_cli_sdk 0.12 the archive is extracted into a staging
+    // directory, so "where" is said when the staged tree is installed.
+    test('says when it extracts, and where it installs', () async {
       final said = await replace();
 
-      expect(said, contains('Extracting into'));
-      expect(said, contains(p.join(root.path, 'install')));
+      expect(said, contains('Extracting macss-windows-x64.zip'));
+      expect(said, contains('Installing into ${p.join(root.path, 'install')}'));
     });
 
     // macss's own `ReplaceInstallation` verifies the freshly extracted
@@ -99,14 +101,19 @@ void main() {
       expect(said.indexOf('Extracting'), lessThan(said.indexOf('Verifying')));
     });
 
-    test('calls runPostInstall with the install directory', () async {
-      await replace();
+    // Since modular_cli_sdk 0.12 the new binary is run from the staging
+    // directory, before anything in the installation is touched.
+    test(
+      'calls runPostInstall on the staged tree, not the installation',
+      () async {
+        await replace();
 
-      expect(
-        ops.calls,
-        contains('runPostInstall(${p.join(root.path, 'install')})'),
-      );
-    });
+        final runs = ops.calls.where((c) => c.startsWith('runPostInstall('));
+        expect(runs, hasLength(1));
+        expect(runs.single, endsWith('${p.separator}staging)'));
+        expect(runs.single, isNot(contains(p.join(root.path, 'install'))));
+      },
+    );
 
     // macss's own `runPostInstall` never inspects the child's exit code, but
     // nothing catches a failure to even launch it (a missing binary throws),
@@ -278,12 +285,20 @@ class _RecordingOps implements PlatformOps {
   @override
   String get binaryName => 'macss.exe';
 
+  // Windows semantics, matching binaryName and assetName.
+  @override
+  bool get defersDeletion => true;
+
   @override
   String get assetName => 'macss-windows-x64.zip';
 
+  // Since modular_cli_sdk 0.12 the archive is extracted into a staging
+  // directory that must contain bin/<binary>, as a real archive does.
   @override
-  Future<void> expandArchive(String archivePath, String destDir) async =>
-      calls.add('expandArchive($archivePath, $destDir)');
+  Future<void> expandArchive(String archivePath, String destDir) async {
+    calls.add('expandArchive($archivePath, $destDir)');
+    File(p.join(destDir, 'bin', binaryName)).createSync(recursive: true);
+  }
 
   @override
   String? getEnvVariable(String name) => null;
